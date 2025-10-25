@@ -555,7 +555,18 @@ class SimpleKeyboardIME : InputMethodService(), OnKeyboardActionListener, Shared
                 binding.keyboardHolder.updatePadding(bottom = bottomPadding)
                 ViewCompat.onApplyWindowInsets(view, insets)
             }
+                   
+            // Fallback for Android 10 and below if insets are unreliable
+            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q) {
+                val navBarHeight = getNavigationBarHeight()
+                binding.keyboardHolder.setPadding(0, 0, 0, navBarHeight)
+            }
         }
+    }
+    
+    private fun getNavigationBarHeight(): Int {
+        val resId = resources.getIdentifier("navigation_bar_height", "dimen", "android")
+        return if (resId > 0) resources.getDimensionPixelSize(resId) else 0
     }
 
     private fun updateBackgroundColors() {
